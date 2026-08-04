@@ -1,0 +1,4 @@
+#ifndef MANDEL_CUDA_HPP_
+#define MANDEL_CUDA_HPP_
+
+#endif // MANDEL_CUDA_HPP_

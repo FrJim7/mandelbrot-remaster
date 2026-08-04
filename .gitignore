@@ -1,69 +1,69 @@
-# Prerequisites
-*.d
+# Build output
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+/build/
+/bin/
+
+# Object files
+
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+*.o
 
 # Executables
+
 *.exe
 *.out
-*.app
 
-# Build directories
-build/
-Build/
-build-*/
+# Visual Studio
 
-# CMake generated files
+.vs/
+*.VC.db
+*.VC.opendb
+
+# VS Code
+
+.vscode/
+
+# CMake
+
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
-Makefile
-install_manifest.txt
 compile_commands.json
+Makefile
+
+# Logs
+
+*.log
 
 # Temporary files
+
 *.tmp
-*.log
-*.bak
-*.swp
+*.temp
 
-# vcpkg
-vcpkg_installed/
+# Windows
 
-# debug information files
-*.dwo
+Thumbs.db
+Desktop.ini
 
-# test output & cache
-Testing/
-.cache/
+# Generated images
+
+/data/*.png
+/data/*.bmp
+/data/*.jpg
+
+# CUDA intermediate files
+
+*.cubin
+*.fatbin
+*.ptx
+*.exp
+*.lib
+*.ilk
+*.pdb
+*.manifest
+*.ipdb
+*.iobj
+*.obj.d
+*.cudafe*
+*.gpu
+*.module_id
