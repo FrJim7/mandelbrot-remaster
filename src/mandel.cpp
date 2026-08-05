@@ -5,6 +5,7 @@
 
 #include "config.hpp"
 #include "math/window.hpp"
+#include "math/complex.hpp"
 
 namespace mandel {
 

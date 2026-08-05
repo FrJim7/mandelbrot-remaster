@@ -76,7 +76,7 @@ if errorlevel 1 (
     set FAILED_FILE=%1
     goto :errorCompile
 )
-exit /b
+exit
 
 REM Folder Error
 :errorDir

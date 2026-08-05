@@ -72,6 +72,15 @@ The project is intentionally developed in multiple stages. The first implementat
 * NVIDIA GPU
 * C++17
 
+## Compatibility
+
+This project targets CUDA 13.3.
+
+The current implementation assumes the availability of the CUDA math
+functions provided by this toolkit. Supporting older CUDA versions would
+primarily require conditional compilation using CUDA version macros and
+alternative implementations where necessary.
+
 ---
 
 ## Build
@@ -87,25 +96,6 @@ The executable will be generated inside:
 ```text
 bin/
 ```
-
----
-
-## Current Status
-
-Project infrastructure completed.
-
-Current work focuses on implementing the first raw CUDA Mandelbrot renderer.
-
----
-
-## Design Goals
-
-* Modular architecture
-* Clear separation between CPU and GPU code
-* Reproducible build process
-* Incremental development
-
----
 
 ## License
 
