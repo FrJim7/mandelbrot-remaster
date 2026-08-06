@@ -28,6 +28,42 @@ public:
         return std::sqrt(std::pow(real_, 2) + std::pow(imag_, 2));
     }
 
+    //Operators
+    CUDA_HOST_DEVICE Complex& operator= (const Complex& other) {
+        this->real_ = other.real_;
+        this->imag_ = other.imag_;
+        return *this;
+    }
+
+    CUDA_HOST_DEVICE Complex operator+ (const Complex& other) const{
+        return Complex(real_ + other.real_, imag_ + other.imag_);
+    }
+
+    CUDA_HOST_DEVICE Complex operator- (const Complex& other) const{
+        return Complex(real_ - other.real_, imag_ - other.imag_);
+    }
+
+    CUDA_HOST_DEVICE Complex operator* (const Complex& other) const{
+        return Complex((real_ * other.real_) - (imag_ * other.imag_), 
+            (real_ * other.imag_) + (imag_ * other.real_));
+    }
+
+    CUDA_HOST_DEVICE Complex operator/ (const Complex& other) const{
+        Complex denominator = (*this) * Complex(other.real_, -(other.imag_));
+        double conjugator = (other * Complex(other.real_, -(other.imag_))).real_;
+
+        return Complex(denominator.real_ / conjugator,
+            denominator.imag_ / conjugator);
+    }
+
+    CUDA_HOST_DEVICE Complex operator* (const double& other) const{
+        return Complex(real_ * other, imag_ * other);
+    }
+
+    CUDA_HOST_DEVICE Complex operator/ (const double& other) const{
+        return Complex(real_ / other, imag_ / other);
+    }
+
     //Getters and Setters
     void set_real(double real) {
         real_ = real;
