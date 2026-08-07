@@ -24,19 +24,19 @@ public:
         return (top_ - bottom_);
     }
 
-    double Left() const {
+    double left() const {
         return left_;
     }
 
-    double Right() const {
+    double right() const {
         return right_;
     }
 
-    double Top() const {
+    double top() const {
         return top_;
     }
 
-    double Bottom() const {
+    double bottom() const {
         return bottom_;
     }
 

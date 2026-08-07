@@ -49,11 +49,11 @@ public:
     }
 
     CUDA_HOST_DEVICE Complex operator/ (const Complex& other) const{
-        Complex denominator = (*this) * Complex(other.real_, -(other.imag_));
-        double conjugator = (other * Complex(other.real_, -(other.imag_))).real_;
+        Complex numerator = (*this) * Complex(other.real_, -(other.imag_));
+        double denominator = (other * Complex(other.real_, -(other.imag_))).real_;
 
-        return Complex(denominator.real_ / conjugator,
-            denominator.imag_ / conjugator);
+        return Complex(numerator.real_ / denominator,
+            numerator.imag_ / denominator);
     }
 
     CUDA_HOST_DEVICE Complex operator* (const double& other) const{
