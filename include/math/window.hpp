@@ -24,7 +24,7 @@ public:
         return (top_ - bottom_);
     }
 
-    double left() const {
+    CUDA_HOST_DEVICE double left() const {
         return left_;
     }
 
@@ -32,7 +32,7 @@ public:
         return right_;
     }
 
-    double top() const {
+    CUDA_HOST_DEVICE double top() const {
         return top_;
     }
 

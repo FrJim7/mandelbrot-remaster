@@ -7,10 +7,14 @@
 #include "math/window.hpp"
 
 namespace mandel {
-    template <typename F>
+    enum class FractalType {
+        kSimpleMandelbrot = 0,
+        kTripleMandelbrot
+    };
+
     void Fractal(
-        Window &source, Window &fractal, const MandelbrotConfig& config,
-        std::vector<int> &colors, F function);
+        const Window& source, const Window& fractal, 
+        const MandelbrotConfig& config, FractalType f);
 }
 
 #endif // MANDEL_CUDA_HPP_

@@ -10,7 +10,7 @@ namespace mandel {
 class Complex {
 public:
     //Constructors
-    CUDA_HOST_DEVICE Complex() = default;
+    Complex() = default;
     CUDA_HOST_DEVICE Complex(double value) 
         : real_(value), imag_(value) 
         {} 

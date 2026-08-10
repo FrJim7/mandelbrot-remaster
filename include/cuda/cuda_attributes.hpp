@@ -7,11 +7,13 @@
 
 #define CUDA_DEVICE __device__
 #define CUDA_HOST_DEVICE __host__ __device__
+#define CUDA_GLOBAL __global__
 
 #else
 
 #define CUDA_DEVICE
 #define CUDA_HOST_DEVICE 
+#define CUDA_GLOBAL
 
 #endif // __CUDACC__
 

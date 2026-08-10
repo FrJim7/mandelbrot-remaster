@@ -7,7 +7,7 @@ set SRC_DIR=src
 set BIN_DIR=bin
 
 REM Set the flags used in the compilation.
-set NVCC_FLAGS=-m64 -std=c++17 -Xcompiler=/Zc:preprocessor -I %INCLUDE_DIR%
+set NVCC_FLAGS=-m64 -std=c++17 --extended-lambda -Xcompiler=/Zc:preprocessor -I %INCLUDE_DIR%
 
 REM Set the name of the executable.
 set OUTPUT_NAME=mandel.exe
@@ -76,7 +76,7 @@ if errorlevel 1 (
     set FAILED_FILE=%1
     goto :errorCompile
 )
-exit
+exit /b 1
 
 REM Folder Error
 :errorDir
