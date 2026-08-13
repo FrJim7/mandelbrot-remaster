@@ -1,13 +1,20 @@
 @echo off
 REM Set important and useful folders.
-set INCLUDE_DIR=include
-set BUILD_DIR=build
-set CUDA_DIR=src\cuda
-set SRC_DIR=src
 set BIN_DIR=bin
+set BUILD_DIR=build
+set INCLUDE_DIR=include
+set SRC_DIR=src
+set CUDA_DIR=src\cuda
+
+set DEPS_DIR=deps
+set FREEIMAGE_DIR=%DEPS_DIR%\FreeImage
+
+set FREEIMAGE_INCLUDE=%FREEIMAGE_DIR%\include
+set FREEIMAGE_LIB=%FREEIMAGE_DIR%\lib
 
 REM Set the flags used in the compilation.
-set NVCC_FLAGS=-m64 -std=c++17 --extended-lambda -Xcompiler=/Zc:preprocessor -I %INCLUDE_DIR%
+set NVCC_COMPILE_FLAGS=-m64 -std=c++17 --extended-lambda -Xcompiler=/Zc:preprocessor -I %INCLUDE_DIR% -I %FREEIMAGE_INCLUDE%
+set NVCC_LINK_FLAGS=%FREEIMAGE_LIB%\FreeImage.lib
 
 REM Set the name of the executable.
 set OUTPUT_NAME=mandel.exe
@@ -49,6 +56,7 @@ echo ==============================
 
 call :CompileSource "%SRC_DIR%\main.cpp" "%BUILD_DIR%\main.obj"
 call :CompileSource "%SRC_DIR%\mandel.cpp" "%BUILD_DIR%\mandel.obj"
+call :CompileSource "%SRC_DIR%\save_image.cpp" "%BUILD_DIR%\save_image.obj"
 call :CompileSource "%CUDA_DIR%\mandel_cuda.cu" "%BUILD_DIR%\mandel_cuda.obj"
 
 REM Link project.
@@ -57,7 +65,8 @@ echo ==============================
 echo  Linking Files
 echo ==============================
 
-nvcc %BUILD_DIR%\main.obj %BUILD_DIR%\mandel.obj %BUILD_DIR%\mandel_cuda.obj -o %BIN_DIR%\%OUTPUT_NAME%
+nvcc %NVCC_LINK_FLAGS% %BUILD_DIR%\main.obj %BUILD_DIR%\mandel.obj ^
+%BUILD_DIR%\save_image.obj %BUILD_DIR%\mandel_cuda.obj -o %BIN_DIR%\%OUTPUT_NAME%
 if errorlevel 1 goto :errorLink
 
 REM Finish
@@ -71,7 +80,7 @@ exit /b 0
 
 :CompileSource
 echo Compiling %1...
-nvcc %NVCC_FLAGS% -c %1 -o %2
+nvcc %NVCC_COMPILE_FLAGS% -c %1 -o %2
 if errorlevel 1 (
     set FAILED_FILE=%1
     goto :errorCompile

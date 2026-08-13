@@ -12,10 +12,6 @@ void CreateSimpleMandelbrot(const MandelbrotConfig& config) {
     Window image_viewport = Window(0.0, 4096.0, 0.0, 4096.0);
     Window fractal_domain = Window(-2.2, 1.2, -1.7, 1.7);
 
-    auto simpleMandelbrotFunction = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex { 
-        return z * z + c; 
-    };
-
     Fractal(image_viewport, fractal_domain, config, FractalType::kSimpleMandelbrot);
 }
 

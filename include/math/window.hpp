@@ -17,11 +17,11 @@ public:
     }
 
     CUDA_HOST_DEVICE double Width() const{
-        return (left_ - right_);
+        return (right_ - left_);
     }
 
     CUDA_HOST_DEVICE double Height() const{
-        return (top_ - bottom_);
+        return (bottom_ - top_);
     }
 
     CUDA_HOST_DEVICE double left() const {

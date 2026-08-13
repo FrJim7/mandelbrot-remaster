@@ -4,6 +4,7 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+#include "save_image.hpp"
 #include "math/window.hpp"
 #include "math/complex.hpp"
 #include "cuda/cuda_attributes.hpp"
@@ -11,8 +12,8 @@
 namespace mandel {
 
 CUDA_DEVICE Complex Scale(Window source, Window fractal, Complex coordinates) {
-    return Complex(coordinates.real() / (source.Width() * fractal.Width() + fractal.left()),
-        coordinates.imag() / (source.Height() * fractal.Height() + fractal.top()));
+    return Complex(fractal.left() + coordinates.real() / source.Width() * fractal.Width(),
+        fractal.top() + coordinates.imag() / source.Height() * fractal.Height());
 }
 
 template <typename F>
@@ -63,7 +64,7 @@ CUDA_GLOBAL void GetNumberIterationsUnbound(
 void Fractal(
     const Window& source, const Window& fractal, const MandelbrotConfig& config, FractalType f) {
     int* d_colors;
-    std::vector<int> colors(source.Size());
+    std::vector<int> colors(static_cast<int>(source.Size()));
     const int thread_count_x = 16;
     const int thread_count_y = 16;
     const int dblock_count_x = static_cast<int>(std::ceil(source.Width() / thread_count_x));
@@ -92,6 +93,11 @@ void Fractal(
             GetNumberIterations<<<dblocks, threads>>>(
                 source, fractal, config.maximum_iteration, d_colors, function);  
         }
+        cudaError_t error = cudaGetLastError();
+if (error != cudaSuccess) {
+    printf("Kernel launch error: %s\n", cudaGetErrorString(error));
+    return;
+}
 
         break;
     }
@@ -108,6 +114,11 @@ void Fractal(
                 source, fractal, config.maximum_iteration, d_colors, function);
         }
         break;
+        cudaError_t error = cudaGetLastError();
+if (error != cudaSuccess) {
+    printf("Kernel launch error: %s\n", cudaGetErrorString(error));
+    return;
+}
     }
     default:
         return;
@@ -125,7 +136,17 @@ void Fractal(
         cudaError::cudaSuccess) {
         printf("Error in host copy");
     }
+
+    printf("%d %d %d %d %d\n",
+       colors[0],
+       colors[1],
+       colors[2],
+       colors[3],
+       colors[4]);
+
     cudaFree(d_colors);
+
+    plot(source, colors, config);
 }
 
 } // namespace mandel
