@@ -35,118 +35,95 @@ CUDA_GLOBAL void GetNumberIterations(
     int* colors, F function) {
     int x = threadIdx.x + blockDim.x * blockIdx.x;
 	int y = threadIdx.y + blockDim.y * blockIdx.y;
+    const int width = static_cast<int>(source.Width());
+    const int height = static_cast<int>(source.Height());
 
-    if (x < source.Width() && y < source.Height()) {
-        Complex coor((double)x, (double)y);
-        coor = Scale(source, fractal, coor);
-
-        int z = y * source.Width() + x;
-        colors[z] = Escape(max_iter, coor, function);
+    if (x >= width || y >= height) {
+      return;
     }
-}
 
-template <typename F>
-CUDA_GLOBAL void GetNumberIterationsUnbound(
-    Window source, Window fractal, int max_iter,
-    int* colors, F function) {
-    int x = threadIdx.x + blockDim.x * blockIdx.x;
-	int y = threadIdx.y + blockDim.y * blockIdx.y;
-
-    Complex coor((double)x, (double)y);
+    Complex coor(x, y);
     coor = Scale(source, fractal, coor);
 
-    int z = y * source.Width() + x;
-    colors[z] = Escape(max_iter, coor, function);
+    int k = y * width + x;
+    colors[k] = Escape(max_iter, coor, function);
 }
 
-// Use the unchecked kernel when the grid exactly covers the source.
-// Otherwise, use the bounds-checked kernel for arbitrary dimensions.
 void Fractal(
     const Window& source, const Window& fractal, const MandelbrotConfig& config, FractalType f) {
     int* d_colors;
-    std::vector<int> colors(static_cast<int>(source.Size()));
+    std::vector<int> h_colors(static_cast<int>(source.Size()));
+
+    cudaError_t error = cudaMalloc(&d_colors, sizeof(int) * h_colors.size());
+    if (error != cudaSuccess) {
+        printf("cudaMalloc error: %s\n", cudaGetErrorString(error));
+        return;
+    }
+    
     const int thread_count_x = 16;
     const int thread_count_y = 16;
-    const int dblock_count_x = static_cast<int>(std::ceil(source.Width() / thread_count_x));
-    const int dblock_count_y = static_cast<int>(std::ceil(source.Height() / thread_count_y));
+    const int dblock_count_x = 
+        (static_cast<int>(source.Width()) + thread_count_x - 1) / thread_count_x;
+    const int dblock_count_y = 
+        (static_cast<int>(source.Height()) + thread_count_y - 1) / thread_count_y;
 
     dim3 threads(thread_count_x, thread_count_y);
     dim3 dblocks(dblock_count_x, dblock_count_y);
 
-    if(cudaMalloc(&d_colors, sizeof(int) * colors.size()) != cudaError::cudaSuccess) {
-        printf("Error generating device memory for color array");
-        return;
-    }
+    auto simple_mandelbrot_function = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex {
+        return z * z + c;
+    };
 
+    auto triple_mandelbrot_function = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex {
+        return z * z * z + c;
+    };
     switch (f)
     {
     case FractalType::kSimpleMandelbrot: {
-        auto function = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex { 
-            return z * z + c; 
-        };
-
-        if ((static_cast<int>(source.Width()) % thread_count_x) == 0 &&
-            (static_cast<int>(source.Height()) % thread_count_y) == 0) {
-            GetNumberIterationsUnbound<<<dblocks, threads>>>(
-                source, fractal, config.maximum_iteration, d_colors, function);
-        } else {
-            GetNumberIterations<<<dblocks, threads>>>(
-                source, fractal, config.maximum_iteration, d_colors, function);  
-        }
-        cudaError_t error = cudaGetLastError();
-if (error != cudaSuccess) {
-    printf("Kernel launch error: %s\n", cudaGetErrorString(error));
-    return;
-}
-
+         GetNumberIterations<<<dblocks, threads>>>(
+            source, fractal, config.maximum_iteration, d_colors, 
+            simple_mandelbrot_function);
         break;
     }
     case FractalType::kTripleMandelbrot: {
-        auto function = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex { 
-            return z * z * z + c; 
-        };
-        if ((static_cast<int>(source.Width()) % thread_count_x) == 0 &&
-            (static_cast<int>(source.Height()) % thread_count_y) == 0) {
-            GetNumberIterationsUnbound<<<dblocks, threads>>>(
-                source, fractal, config.maximum_iteration, d_colors, function);
-        } else {
-            GetNumberIterations<<<dblocks, threads>>>(
-                source, fractal, config.maximum_iteration, d_colors, function);
-        }
+         GetNumberIterations<<<dblocks, threads>>>(
+            source, fractal, config.maximum_iteration, d_colors, 
+            triple_mandelbrot_function);
         break;
-        cudaError_t error = cudaGetLastError();
-if (error != cudaSuccess) {
-    printf("Kernel launch error: %s\n", cudaGetErrorString(error));
-    return;
-}
-    }
-    default:
-        return;
     }
 
-    if(cudaDeviceSynchronize() != cudaError::cudaSuccess) {
-        printf("Error in kernel sincronization");
+    default:
+        return;
+    }   
+    error = cudaGetLastError();
+    if (error != cudaSuccess) {
+        printf("GetNumberIterations error: %s\n", cudaGetErrorString(error));
         cudaFree(d_colors);
         return;
     }
 
-    if(cudaMemcpy(
-        colors.data(), d_colors, 
-        sizeof(int) * colors.size(),cudaMemcpyKind::cudaMemcpyDeviceToHost) !=
-        cudaError::cudaSuccess) {
-        printf("Error in host copy");
+    error = cudaDeviceSynchronize();
+    if (error != cudaSuccess) {
+        printf("cudaDeviceSynchronize error: %s\n", cudaGetErrorString(error));
+        cudaFree(d_colors);
+        return;
     }
 
-    printf("%d %d %d %d %d\n",
-       colors[0],
-       colors[1],
-       colors[2],
-       colors[3],
-       colors[4]);
+    error = cudaMemcpy(
+        h_colors.data(), d_colors, 
+        sizeof(int) * h_colors.size(), cudaMemcpyKind::cudaMemcpyDeviceToHost);
+    if (error != cudaSuccess) {
+        printf("cudaMemcpy error: %s\n", cudaGetErrorString(error));
+        cudaFree(d_colors);
+        return;
+    }
 
-    cudaFree(d_colors);
+    error = cudaFree(d_colors);
+    if (error != cudaSuccess) {
+        printf("cudaFree error: %s\n", cudaGetErrorString(error));
+    }
 
-    plot(source, colors, config);
+    plot(source, h_colors, config);
 }
 
 } // namespace mandel
