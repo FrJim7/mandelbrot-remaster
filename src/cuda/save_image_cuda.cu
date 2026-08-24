@@ -1,4 +1,4 @@
-#include "save_image_cuda.hpp"
+#include "cuda/save_image_cuda.hpp"
 
 #include <vector>
 
@@ -38,8 +38,8 @@ CUDA_DEVICE CudaBGR GetBGRSmooth(int n, int iter_max) {
 	return color;
 }
 
-CUDA_GLOBAL void CalculateColors(const Window& source, 
-	const MandelbrotConfig& config, int* colors, CudaBGR* d_bgr) {
+CUDA_GLOBAL void CalculateColors(Window source, 
+	MandelbrotConfig config, int* colors, CudaBGR* d_bgr) {
 	int x = threadIdx.x + blockDim.x * blockIdx.x;
 	int y = threadIdx.y + blockDim.y * blockIdx.y;
     const int width = static_cast<int>(source.Width());
@@ -50,15 +50,18 @@ CUDA_GLOBAL void CalculateColors(const Window& source,
     }
 
 	int k = y * width + x;
+
 	if (config.smooth_colors) {
-		d_bgr[k] = GetBGRSmooth(colors[k], config.maximum_iteration);
+		d_bgr[k] = 
+			GetBGRSmooth(colors[k], config.maximum_iteration);
 	} else {
-		d_bgr[k] = GetBGRPrecisewiseLinear(colors[k], config.maximum_iteration);
+		d_bgr[k] = 
+			GetBGRPrecisewiseLinear(colors[k], config.maximum_iteration);
 	}
 }
 
 void ImageGetColors(const Window& source, std::vector<int> &colors, 
-	CudaBGR* h_bgr, const MandelbrotConfig& config) {
+	std::vector<CudaBGR>& h_bgr, const MandelbrotConfig& config) {
 	const int thread_count_x = 16;
     const int thread_count_y = 16;
     const int dblock_count_x = 
@@ -77,7 +80,7 @@ void ImageGetColors(const Window& source, std::vector<int> &colors,
     }
 	
 	int* d_colors;
-	error = cudaMalloc(&d_colors, sizeof(int) * colors.size());
+	error = cudaMalloc(&d_colors, sizeof(int) * static_cast<int>(source.Size()));
 	if (error != cudaSuccess) {
         printf("cudaMalloc error in save_image_cuda.cu: %s\n", cudaGetErrorString(error));
 		cudaFree(d_bgr);
@@ -105,14 +108,14 @@ void ImageGetColors(const Window& source, std::vector<int> &colors,
 
 	error = cudaDeviceSynchronize();
     if (error != cudaSuccess) {
-        printf("cudaDeviceSynchronize error: %s\n", cudaGetErrorString(error));
+        printf("cudaDeviceSynchronize in save_image_cuda.cu: %s\n", cudaGetErrorString(error));
         cudaFree(d_colors);
         cudaFree(d_bgr);
         return;
     }
 
 	error = cudaMemcpy(
-        h_bgr, d_bgr, 
+        h_bgr.data(), d_bgr, 
         sizeof(CudaBGR) * static_cast<int>(source.Size()), cudaMemcpyKind::cudaMemcpyDeviceToHost);
     if (error != cudaSuccess) {
         printf("cudaMemcpy error: %s\n", cudaGetErrorString(error));

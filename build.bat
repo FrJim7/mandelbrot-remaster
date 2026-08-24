@@ -58,6 +58,7 @@ call :CompileSource "%SRC_DIR%\main.cpp" "%BUILD_DIR%\main.obj"
 call :CompileSource "%SRC_DIR%\mandel.cpp" "%BUILD_DIR%\mandel.obj"
 call :CompileSource "%SRC_DIR%\save_image.cpp" "%BUILD_DIR%\save_image.obj"
 call :CompileSource "%CUDA_DIR%\mandel_cuda.cu" "%BUILD_DIR%\mandel_cuda.obj"
+call :CompileSource "%CUDA_DIR%\save_image_cuda.cu" "%BUILD_DIR%\save_image_cuda.obj"
 
 REM Link project.
 echo .
@@ -66,7 +67,8 @@ echo  Linking Files
 echo ==============================
 
 nvcc %NVCC_LINK_FLAGS% %BUILD_DIR%\main.obj %BUILD_DIR%\mandel.obj ^
-%BUILD_DIR%\save_image.obj %BUILD_DIR%\mandel_cuda.obj -o %BIN_DIR%\%OUTPUT_NAME%
+%BUILD_DIR%\save_image.obj %BUILD_DIR%\mandel_cuda.obj ^
+%BUILD_DIR%\save_image_cuda.obj -o %BIN_DIR%\%OUTPUT_NAME%
 if errorlevel 1 goto :errorLink
 
 REM Finish
