@@ -77,6 +77,7 @@ void Fractal(
     auto triple_mandelbrot_function = [] CUDA_HOST_DEVICE (Complex z, Complex c) -> Complex {
         return z * z * z + c;
     };
+    
     switch (f)
     {
     case FractalType::kSimpleMandelbrot: {
@@ -91,7 +92,6 @@ void Fractal(
             triple_mandelbrot_function);
         break;
     }
-
     default:
         return;
     }   
