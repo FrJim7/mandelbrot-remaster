@@ -16,8 +16,10 @@ void CreateSimpleMandelbrot(const MandelbrotConfig& config) {
 }
 
 void CreateTripleMandelbrot(const MandelbrotConfig& config) {
-    
+    Window image_viewport = Window(0.0, 4096.0, 0.0, 4096.0);
+    Window fractal_domain = Window(-1.5, 1.5, -1.5, 1.5);
 
+    Fractal(image_viewport, fractal_domain, config, FractalType::kTripleMandelbrot);
 }
 
 }  // namespace mandel

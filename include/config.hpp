@@ -13,7 +13,7 @@ struct MandelbrotConfig {
                      std::string output_file)
         : maximum_iteration(max_iteration), 
           smooth_colors(use_smooth_colors),
-          mandelbrot_file_name(std::move(mandelbrot_file_name)) {}
+          mandelbrot_file_name(std::move(output_file)) {}
 
     
     int maximum_iteration = 500;

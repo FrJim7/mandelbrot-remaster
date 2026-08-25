@@ -31,7 +31,9 @@ void plot(const mandel::Window &source, std::vector<int> &colors, const mandel::
 		h_bgr.size() * sizeof(mandel::CudaBGR));
 
 	// Save the image in a PNG file
-	FreeImage_Save(FIF_PNG, bitmap, config.mandelbrot_file_name.data(), PNG_DEFAULT);
+	if (!FreeImage_Save(FIF_PNG, bitmap, config.mandelbrot_file_name.data(), PNG_DEFAULT)) {
+	 std::cerr << "ERROR: FreeImage_Save failed\n";
+	}
 
 	// Clean bitmap;
 	FreeImage_Unload(bitmap);
