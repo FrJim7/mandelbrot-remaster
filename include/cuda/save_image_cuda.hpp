@@ -1,6 +1,7 @@
 #ifndef SAVE_IMAGE_CUDA_HPP_
 #define SAVE_IMAGE_CUDA_HPP_
 
+#include "vector"
 #include "config.hpp"
 #include "math/window.hpp"
 

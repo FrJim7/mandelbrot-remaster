@@ -2,43 +2,60 @@
 
 *.obj
 *.o
+*.obj.d
+
 
 # Executables
 
 *.exe
 *.out
 
+
 # Visual Studio
 
 .vs/
+*.user
+*.suo
 *.VC.db
 *.VC.opendb
+*.pdb
+*.ilk
+*.ipdb
+*.iobj
+*.manifest
+
 
 # VS Code
 
 .vscode/
 
+
 # CMake
 
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-compile_commands.json
-Makefile
+/build/*
+/bin/*
+
+# Preserve directory structure
+!/build/.gitkeep
+!/bin/.gitkeep
+
 
 # Logs
 
 *.log
+
 
 # Temporary files
 
 *.tmp
 *.temp
 
+
 # Windows
 
 Thumbs.db
 Desktop.ini
+
 
 # Generated images
 
@@ -46,19 +63,13 @@ Desktop.ini
 /data/*.bmp
 /data/*.jpg
 
+
 # CUDA intermediate files
 
 *.cubin
 *.fatbin
 *.ptx
 *.exp
-*.lib
-*.ilk
-*.pdb
-*.manifest
-*.ipdb
-*.iobj
-*.obj.d
 *.cudafe*
 *.gpu
 *.module_id
